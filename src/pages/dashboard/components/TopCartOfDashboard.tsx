@@ -8,10 +8,12 @@ interface TopCartDashboardProps {
   description: string;
   data: number[];
   color: string;
+  iconBg: string;
 }
 
 const TopCartDashboard = ({
   icon,
+  iconBg,
   title,
   price,
   description,
@@ -22,7 +24,9 @@ const TopCartDashboard = ({
     <section className="w-full rounded-xl border border-slate-300 bg-white p-5 shadow-sm">
       <div className="flex items-center gap-4">
         {/* Icon */}
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+        <div
+          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-lg ${iconBg} text-blue-600`}
+        >
           {icon}
         </div>
 

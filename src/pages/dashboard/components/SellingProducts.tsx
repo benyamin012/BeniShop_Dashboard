@@ -42,6 +42,18 @@ const SellingProducts = () => {
           <td className="font-medium">28</td>
           <td className="font-medium">$1200</td>
         </tr>
+        <tr className="border-b border-b-gray-200  ">
+          <td className="py-5 flex items-center text-center gap-2.5">
+            <img
+              className="aspect-square h-15 rounded-lg bg-gray-100 p-1.5"
+              src={phone}
+              alt=""
+            />
+            <h3 className="font-medium ">{"Iphone 17 proMax orenge"}</h3>
+          </td>
+          <td className="font-medium">28</td>
+          <td className="font-medium">$1200</td>
+        </tr>
       </table>
     </section>
   );
