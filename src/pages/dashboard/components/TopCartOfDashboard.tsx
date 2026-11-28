@@ -38,9 +38,11 @@ const TopCartDashboard = ({
         </div>
       </div>
       {/* Description */}
-      <Sparkline data={data} color={color} />
-      <div className=" flex  flex-col items-center text-center gap-2 ">
-        <p className="w-full text-sm text-slate-500">{description}</p>
+      <div className=" flex w-auto justify-between items-center text-center mt-5 gap-2 ">
+        <p className="w-full text-sm text-slate-500 text-left mt-1.5">
+          {description}
+        </p>
+        <Sparkline data={data} color={color} />
       </div>
     </section>
   );

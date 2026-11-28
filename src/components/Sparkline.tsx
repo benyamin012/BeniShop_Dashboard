@@ -10,9 +10,9 @@ const Sparkline = ({ data, color }: SparklineProps) => {
   return (
     <SparkLineChart
       data={data}
-      width={50}
-      height={30}
-      className=" ml-auto "
+      width={150}
+      height={40}
+      className=" ml-auto text-right items-center justify-center flex  "
       color={color}
       curve="natural"
       area
@@ -20,15 +20,15 @@ const Sparkline = ({ data, color }: SparklineProps) => {
       margin={{
         top: 0,
         bottom: 0,
-        left: 4,
-        right: 4,
+        left: 0,
+        right: 0,
       }}
       sx={{
         [`& .${lineClasses.area}`]: {
           opacity: 0.15,
         },
         [`& .${lineClasses.line}`]: {
-          strokeWidth: 1.5,
+          strokeWidth: 2,
         },
         [`& .${chartsAxisHighlightClasses.root}`]: {
           stroke: "rgb(137, 86, 255)",
