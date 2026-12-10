@@ -8,6 +8,7 @@ export interface ProductTableRow {
   description: string;
   category: string;
   price: number;
+  currency: "USD" | "IRR";
   stock: number;
   status: "Active" | "Inactive";
   imageUrl: string;
@@ -20,10 +21,12 @@ interface ProductsTableProps {
   onEdit: (product: ProductTableRow) => void;
 }
 
-const money = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
+const formatPrice = (price: number, currency: "USD" | "IRR") =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: currency === "IRR" ? 0 : 2,
+  }).format(price);
 
 const ProductsTable = ({ products, onDelete, onView, onEdit }: ProductsTableProps) => {
   const [category, setCategory] = useState("All Categories");
@@ -91,9 +94,10 @@ const ProductsTable = ({ products, onDelete, onView, onEdit }: ProductsTableProp
         searchable: false,
         orderable: true,
         width: 120,
-        render: rowRenderer((cell) => (
-          <span className="font-semibold text-slate-800">{money.format(Number(cell))}</span>
-        )),
+        render: rowRenderer((cell, row) => {
+          const product = row as ProductTableRow;
+          return <span className="font-semibold text-slate-800">{formatPrice(Number(cell), product.currency)}</span>;
+        }),
       },
       {
         data: "stock",
@@ -225,16 +229,16 @@ const ProductsTable = ({ products, onDelete, onView, onEdit }: ProductsTableProp
 };
 
 export const demoProducts: ProductTableRow[] = [
-  { id: 1, name: "Men's Cotton Jacket", description: "Stylish and comfortable casual jacket", category: "Men's Clothing", price: 55.99, stock: 120, status: "Active", imageUrl: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=160&h=160&fit=crop" },
-  { id: 2, name: "Wireless Headphones", description: "High quality sound with noise isolation", category: "Electronics", price: 29.99, stock: 85, status: "Active", imageUrl: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=160&h=160&fit=crop" },
-  { id: 3, name: "Sports Running Shoes", description: "Lightweight shoes for everyday running", category: "Shoes", price: 89.5, stock: 8, status: "Active", imageUrl: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=160&h=160&fit=crop" },
-  { id: 4, name: "Smart Watch", description: "Track your activity and daily health", category: "Electronics", price: 45, stock: 0, status: "Active", imageUrl: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=160&h=160&fit=crop" },
-  { id: 5, name: "Travel Backpack", description: "A practical backpack for every trip", category: "Bags", price: 79.99, stock: 72, status: "Active", imageUrl: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=160&h=160&fit=crop" },
-  { id: 6, name: "Classic White T-Shirt", description: "Soft cotton everyday essential", category: "Men's Clothing", price: 18.5, stock: 34, status: "Active", imageUrl: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=160&h=160&fit=crop" },
-  { id: 7, name: "Leather Wallet", description: "Minimal wallet with multiple card slots", category: "Accessories", price: 24, stock: 0, status: "Inactive", imageUrl: "https://images.unsplash.com/photo-1627123424574-724758594e93?w=160&h=160&fit=crop" },
-  { id: 8, name: "Desk Lamp", description: "Modern lamp for your workspace", category: "Home", price: 39.99, stock: 14, status: "Active", imageUrl: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=160&h=160&fit=crop" },
-  { id: 9, name: "Sunglasses", description: "Classic frame with UV protection", category: "Accessories", price: 32, stock: 21, status: "Active", imageUrl: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=160&h=160&fit=crop" },
-  { id: 10, name: "Ceramic Coffee Mug", description: "Simple mug for your morning coffee", category: "Home", price: 12.99, stock: 48, status: "Active", imageUrl: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=160&h=160&fit=crop" },
+  { id: 1, name: "Men's Cotton Jacket", description: "Stylish and comfortable casual jacket", category: "Men's Clothing", price: 55.99, currency: "USD", stock: 120, status: "Active", imageUrl: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=160&h=160&fit=crop" },
+  { id: 2, name: "Wireless Headphones", description: "High quality sound with noise isolation", category: "Electronics", price: 29.99, currency: "USD", stock: 85, status: "Active", imageUrl: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=160&h=160&fit=crop" },
+  { id: 3, name: "Sports Running Shoes", description: "Lightweight shoes for everyday running", category: "Shoes", price: 89.5, currency: "USD", stock: 8, status: "Active", imageUrl: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=160&h=160&fit=crop" },
+  { id: 4, name: "Smart Watch", description: "Track your activity and daily health", category: "Electronics", price: 45, currency: "USD", stock: 0, status: "Active", imageUrl: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=160&h=160&fit=crop" },
+  { id: 5, name: "Travel Backpack", description: "A practical backpack for every trip", category: "Bags", price: 79.99, currency: "USD", stock: 72, status: "Active", imageUrl: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=160&h=160&fit=crop" },
+  { id: 6, name: "Classic White T-Shirt", description: "Soft cotton everyday essential", category: "Men's Clothing", price: 18.5, currency: "USD", stock: 34, status: "Active", imageUrl: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=160&h=160&fit=crop" },
+  { id: 7, name: "Leather Wallet", description: "Minimal wallet with multiple card slots", category: "Accessories", price: 24, currency: "USD", stock: 0, status: "Inactive", imageUrl: "https://images.unsplash.com/photo-1627123424574-724758594e93?w=160&h=160&fit=crop" },
+  { id: 8, name: "Desk Lamp", description: "Modern lamp for your workspace", category: "Home", price: 39.99, currency: "USD", stock: 14, status: "Active", imageUrl: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=160&h=160&fit=crop" },
+  { id: 9, name: "Sunglasses", description: "Classic frame with UV protection", category: "Accessories", price: 32, currency: "USD", stock: 21, status: "Active", imageUrl: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=160&h=160&fit=crop" },
+  { id: 10, name: "Ceramic Coffee Mug", description: "Simple mug for your morning coffee", category: "Home", price: 12.99, currency: "USD", stock: 48, status: "Active", imageUrl: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=160&h=160&fit=crop" },
 ];
 
 export default ProductsTable;
