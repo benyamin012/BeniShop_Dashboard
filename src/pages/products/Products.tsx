@@ -8,18 +8,56 @@ import { IoMdAdd } from "react-icons/io";
 import AddProductModal, {
   type CreateProductPayload,
 } from "./components/AddProductModal";
+import ProductsTable, {
+  demoProducts,
+  type ProductTableRow,
+} from "./components/ProductsTable";
 
 const ProductsPage = () => {
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
+  const [products, setProducts] = useState<ProductTableRow[]>(demoProducts);
 
   const handleProductSubmit = (product: CreateProductPayload) => {
-    // The dashboard is not connected to the products API yet.
-    // Keep the payload ready for the API integration step.
-    console.info("Product form validated:", product);
+    const categories: Record<number, string> = {
+      1: "Electronics",
+      2: "Men's Clothing",
+      3: "Shoes",
+      4: "Bags",
+      5: "Home",
+      6: "Accessories",
+    };
+
+    setProducts((current) => [
+      {
+        id: Math.max(0, ...current.map((item) => item.id)) + 1,
+        name: product.name,
+        description: product.description || product.descriptionFa || "No description provided",
+        category: categories[product.categoryId] ?? `Category #${product.categoryId}`,
+        price: product.priceUsd ?? product.priceIrr,
+        stock: product.stock,
+        status: product.isActive ? "Active" : "Inactive",
+        imageUrl: product.imageUrl || "https://placehold.co/160x160/e2e8f0/64748b?text=Product",
+      },
+      ...current,
+    ]);
+    setIsAddProductOpen(false);
+  };
+
+  const handleDeleteProduct = (productId: number) => {
+    if (!window.confirm("Are you sure you want to delete this product?")) return;
+    setProducts((current) => current.filter((product) => product.id !== productId));
+  };
+
+  const handleViewProduct = (product: ProductTableRow) => {
+    window.alert(`${product.name}\nCategory: ${product.category}\nPrice: $${product.price}\nStock: ${product.stock}`);
+  };
+
+  const handleEditProduct = (product: ProductTableRow) => {
+    window.alert(`Edit form will be added next.\nSelected product: ${product.name}`);
   };
 
   return (
-    <div className="w-full px-9 py-5">
+    <div className="w-full px-4 py-5 sm:px-6 xl:px-9">
       <div className="mb-2 flex flex-col justify-between gap-4 sm:flex-row">
         <div>
           <h1 className="mb-1 text-3xl font-bold text-slate-800">Products</h1>
@@ -42,42 +80,46 @@ const ProductsPage = () => {
           icon={<RxCube size={40} />}
           iconBg="bg-[#d7e4fd]"
           title="Total Products"
-          price="96"
-          description="+14% from last month"
+          price={String(products.length)}
+          description="Products in your catalog"
           data={[10, 25, 40, 5, 25, 60, 12]}
           color="#1100ff"
         />
-
         <TopCartDashboard
           icon={<IoIosCheckmarkCircle color="#02b55e" size={40} />}
           iconBg="bg-[#daf5e7]"
           title="Active Products"
-          price="82"
-          description="+8% from last month"
+          price={String(products.filter((product) => product.status === "Active").length)}
+          description="Currently active"
           data={[50, 20, 15, 35, 10, 10, 27]}
           color="#02b55e"
         />
-
         <TopCartDashboard
           icon={<CgDanger color="#fc9014" size={40} />}
           iconBg="bg-[#ffebd6]"
           title="Low Stock"
-          price="8"
-          description="+2% form last month"
+          price={String(products.filter((product) => product.stock > 0 && product.stock <= 10).length)}
+          description="10 units or less"
           data={[10, 65, 45, 35, 25, 40, 15]}
           color="#fc9014"
         />
-
         <TopCartDashboard
           icon={<IoIosCloseCircleOutline color="#8523fc" size={40} />}
           iconBg="bg-[#eadbff]"
           title="Out of Stock"
-          price="6"
-          description="-1% from last month"
+          price={String(products.filter((product) => product.stock === 0).length)}
+          description="No inventory available"
           data={[10, 20, 10, 10, 25, 30, 35]}
           color="#8523fc"
         />
       </div>
+
+      <ProductsTable
+        products={products}
+        onDelete={handleDeleteProduct}
+        onView={handleViewProduct}
+        onEdit={handleEditProduct}
+      />
 
       <AddProductModal
         isOpen={isAddProductOpen}
