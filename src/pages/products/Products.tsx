@@ -34,6 +34,7 @@ const ProductsPage = () => {
         description: product.description || product.descriptionFa || "No description provided",
         category: categories[product.categoryId] ?? `Category #${product.categoryId}`,
         price: product.priceUsd ?? product.priceIrr,
+        currency: product.priceUsd === null ? "IRR" : "USD",
         stock: product.stock,
         status: product.isActive ? "Active" : "Inactive",
         imageUrl: product.imageUrl || "https://placehold.co/160x160/e2e8f0/64748b?text=Product",
@@ -49,7 +50,7 @@ const ProductsPage = () => {
   };
 
   const handleViewProduct = (product: ProductTableRow) => {
-    window.alert(`${product.name}\nCategory: ${product.category}\nPrice: $${product.price}\nStock: ${product.stock}`);
+    window.alert(`${product.name}\nCategory: ${product.category}\nPrice: ${product.currency === "USD" ? "$" : "IRR "}${product.price}\nStock: ${product.stock}`);
   };
 
   const handleEditProduct = (product: ProductTableRow) => {
