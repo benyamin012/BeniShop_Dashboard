@@ -1,21 +1,37 @@
+import { useState } from "react";
 import TopCartDashboard from "../dashboard/components/TopCartOfDashboard";
 import { RxCube } from "react-icons/rx";
 import { IoIosCheckmarkCircle } from "react-icons/io";
 import { CgDanger } from "react-icons/cg";
 import { IoIosCloseCircleOutline } from "react-icons/io";
 import { IoMdAdd } from "react-icons/io";
+import AddProductModal, {
+  type CreateProductPayload,
+} from "./components/AddProductModal";
 
 const ProductsPage = () => {
+  const [isAddProductOpen, setIsAddProductOpen] = useState(false);
+
+  const handleProductSubmit = (product: CreateProductPayload) => {
+    // The dashboard is not connected to the products API yet.
+    // Keep the payload ready for the API integration step.
+    console.info("Product form validated:", product);
+  };
+
   return (
     <div className="w-full px-9 py-5">
-      <div className="flex justify-between">
+      <div className="mb-2 flex flex-col justify-between gap-4 sm:flex-row">
         <div>
           <h1 className="mb-1 text-3xl font-bold text-slate-800">Products</h1>
           <p className="pb-5 text-[14px] font-medium text-gray-650">
             Manage and organize your store products
           </p>
         </div>
-        <button className=" text-white flex font-normal items-center text-center p-2  gap-2.5 mb-8  rounded-lg bg-[#0040ff]">
+        <button
+          type="button"
+          onClick={() => setIsAddProductOpen(true)}
+          className="mb-8 flex items-center justify-center gap-2.5 self-start rounded-lg bg-[#0040ff] px-4 py-3 font-medium text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+        >
           <IoMdAdd size={25} />
           Add New Product
         </button>
@@ -62,6 +78,12 @@ const ProductsPage = () => {
           color="#8523fc"
         />
       </div>
+
+      <AddProductModal
+        isOpen={isAddProductOpen}
+        onClose={() => setIsAddProductOpen(false)}
+        onSubmit={handleProductSubmit}
+      />
     </div>
   );
 };
