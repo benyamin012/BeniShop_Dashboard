@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import Table, { rowRenderer, type ColumnType } from "react-responsive-datatable-kit";
-import type { CreateProductPayload } from "./AddProductModal";
 import { IoEyeOutline, IoPencilOutline, IoTrashOutline } from "react-icons/io5";
 
 export interface ProductTableRow {
@@ -26,124 +25,121 @@ const money = new Intl.NumberFormat("en-US", {
   currency: "USD",
 });
 
-const columns: ColumnType[] = [
-  {
-    data: "imageUrl",
-    title: "Product",
-    searchable: false,
-    orderable: false,
-    width: 290,
-    render: rowRenderer((cell, row) => {
-      const product = row as ProductTableRow;
-      return (
-        <div className="flex min-w-0 items-center gap-3 py-1">
-          <img
-            src={String(cell || "")}
-            alt={product.name}
-            className="h-14 w-14 shrink-0 rounded-xl bg-slate-100 object-cover"
-          />
-          <div className="min-w-0">
-            <p className="truncate font-semibold text-slate-800">{product.name}</p>
-            <p className="mt-1 line-clamp-1 text-xs text-slate-500">{product.description}</p>
-          </div>
-        </div>
-      );
-    }),
-  },
-  {
-    data: "category",
-    title: "Category",
-    searchable: true,
-    orderable: true,
-    width: 140,
-    render: rowRenderer((cell) => (
-      <span className="inline-flex rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
-        {String(cell)}
-      </span>
-    )),
-  },
-  {
-    data: "price",
-    title: "Price",
-    searchable: false,
-    orderable: true,
-    width: 120,
-    render: rowRenderer((cell) => (
-      <span className="font-semibold text-slate-800">{money.format(Number(cell))}</span>
-    )),
-  },
-  {
-    data: "stock",
-    title: "Stock",
-    searchable: false,
-    orderable: true,
-    width: 90,
-    render: rowRenderer((cell) => (
-      <span className="font-medium text-slate-700">{Number(cell)}</span>
-    )),
-  },
-  {
-    data: "status",
-    title: "Status",
-    searchable: true,
-    orderable: true,
-    width: 120,
-    render: rowRenderer((cell) => {
-      const active = cell === "Active";
-      return (
-        <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${active ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
-          <span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-emerald-500" : "bg-slate-400"}`} />
-          {active ? "Active" : "Inactive"}
-        </span>
-      );
-    }),
-  },
-  {
-    id: "actions",
-    data: null,
-    title: "Actions",
-    searchable: false,
-    orderable: false,
-    exportable: false,
-    width: 130,
-    render: rowRenderer((_cell, row) => {
-      const product = row as ProductTableRow;
-      return (
-        <div className="flex items-center justify-end gap-1.5">
-          <button
-            type="button"
-            title={`View ${product.name}`}
-            aria-label={`View ${product.name}`}
-            onClick={() => window.dispatchEvent(new CustomEvent("benishop:view-product", { detail: product }))}
-            className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
-          >
-            <IoEyeOutline size={17} />
-          </button>
-          <button
-            type="button"
-            title={`Edit ${product.name}`}
-            aria-label={`Edit ${product.name}`}
-            onClick={() => window.dispatchEvent(new CustomEvent("benishop:edit-product", { detail: product }))}
-            className="rounded-lg border border-slate-200 p-2 text-blue-600 transition hover:bg-blue-50"
-          >
-            <IoPencilOutline size={17} />
-          </button>
-          <button
-            type="button"
-            title={`Delete ${product.name}`}
-            aria-label={`Delete ${product.name}`}
-            onClick={() => window.dispatchEvent(new CustomEvent("benishop:delete-product", { detail: product.id }))}
-            className="rounded-lg border border-rose-100 bg-rose-50 p-2 text-rose-600 transition hover:bg-rose-100"
-          >
-            <IoTrashOutline size={17} />
-          </button>
-        </div>
-      );
-    }),
-  },
-];
-
 const ProductsTable = ({ products, onDelete, onView, onEdit }: ProductsTableProps) => {
+  const [category, setCategory] = useState("All Categories");
+  const [status, setStatus] = useState("All Status");
+
+  const categories = useMemo(
+    () => ["All Categories", ...Array.from(new Set(products.map((product) => product.category)))],
+    [products],
+  );
+
+  const filteredProducts = useMemo(
+    () =>
+      products.filter((product) => {
+        const matchesCategory = category === "All Categories" || product.category === category;
+        const matchesStatus = status === "All Status" || product.status === status;
+        return matchesCategory && matchesStatus;
+      }),
+    [products, category, status],
+  );
+
+  const columns = useMemo<ColumnType[]>(() => [
+    {
+      data: "imageUrl",
+      title: "Product",
+      searchable: true,
+      orderable: true,
+      width: 290,
+      render: rowRenderer((cell, row) => {
+        const product = row as ProductTableRow;
+        return (
+          <div className="flex min-w-0 items-center gap-3 py-1">
+            <img
+              src={String(cell || "")}
+              alt={product.name}
+              className="h-14 w-14 shrink-0 rounded-xl bg-slate-100 object-cover"
+            />
+            <div className="min-w-0">
+              <p className="truncate font-semibold text-slate-800">{product.name}</p>
+              <p className="mt-1 line-clamp-1 text-xs text-slate-500">{product.description}</p>
+            </div>
+          </div>
+        );
+      }),
+    },
+    {
+      data: "category",
+      title: "Category",
+      searchable: true,
+      orderable: true,
+      width: 140,
+      render: rowRenderer((cell) => (
+        <span className="inline-flex rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">{String(cell)}</span>
+      )),
+    },
+    {
+      data: "price",
+      title: "Price",
+      searchable: false,
+      orderable: true,
+      width: 120,
+      render: rowRenderer((cell) => (
+        <span className="font-semibold text-slate-800">{money.format(Number(cell))}</span>
+      )),
+    },
+    {
+      data: "stock",
+      title: "Stock",
+      searchable: false,
+      orderable: true,
+      width: 90,
+      render: rowRenderer((cell) => <span className="font-medium text-slate-700">{Number(cell)}</span>),
+    },
+    {
+      data: "status",
+      title: "Status",
+      searchable: true,
+      orderable: true,
+      width: 120,
+      render: rowRenderer((cell) => {
+        const active = cell === "Active";
+        return (
+          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${active ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-emerald-500" : "bg-slate-400"}`} />
+            {active ? "Active" : "Inactive"}
+          </span>
+        );
+      }),
+    },
+    {
+      id: "actions",
+      data: null,
+      title: "Actions",
+      searchable: false,
+      orderable: false,
+      exportable: false,
+      width: 130,
+      render: rowRenderer((_cell, row) => {
+        const product = row as ProductTableRow;
+        return (
+          <div className="flex items-center justify-end gap-1.5">
+            <button type="button" title={`View ${product.name}`} aria-label={`View ${product.name}`} onClick={() => onView(product)} className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600">
+              <IoEyeOutline size={17} />
+            </button>
+            <button type="button" title={`Edit ${product.name}`} aria-label={`Edit ${product.name}`} onClick={() => onEdit(product)} className="rounded-lg border border-slate-200 p-2 text-blue-600 transition hover:bg-blue-50">
+              <IoPencilOutline size={17} />
+            </button>
+            <button type="button" title={`Delete ${product.name}`} aria-label={`Delete ${product.name}`} onClick={() => onDelete(product.id)} className="rounded-lg border border-rose-100 bg-rose-50 p-2 text-rose-600 transition hover:bg-rose-100">
+              <IoTrashOutline size={17} />
+            </button>
+          </div>
+        );
+      }),
+    },
+  ], [onDelete, onEdit, onView]);
+
+  return (const ProductsTable = ({ products, onDelete, onView, onEdit }: ProductsTableProps) => {
   const [category, setCategory] = useState("All Categories");
   const [status, setStatus] = useState("All Status");
 
