@@ -44,107 +44,130 @@ const ProductsTable = ({ products, onDelete, onView, onEdit }: ProductsTableProp
     [products, category, status],
   );
 
-  const columns = useMemo<ColumnType[]>(() => [
-    {
-      data: "imageUrl",
-      title: "Product",
-      searchable: true,
-      orderable: true,
-      width: 290,
-      render: rowRenderer((cell, row) => {
-        const product = row as ProductTableRow;
-        return (
-          <div className="flex min-w-0 items-center gap-3 py-1">
-            <img
-              src={String(cell || "")}
-              alt={product.name}
-              className="h-14 w-14 shrink-0 rounded-xl bg-slate-100 object-cover"
-            />
-            <div className="min-w-0">
-              <p className="truncate font-semibold text-slate-800">{product.name}</p>
-              <p className="mt-1 line-clamp-1 text-xs text-slate-500">{product.description}</p>
+  const columns = useMemo<ColumnType[]>(
+    () => [
+      {
+        data: "name",
+        title: "Product",
+        searchable: true,
+        orderable: true,
+        width: 290,
+        render: rowRenderer((cell, row) => {
+          const product = row as ProductTableRow;
+          return (
+            <div className="flex min-w-0 items-center gap-3 py-1">
+              <img
+                src={product.imageUrl}
+                alt={product.name}
+                className="h-14 w-14 shrink-0 rounded-xl bg-slate-100 object-cover"
+                onError={(event) => {
+                  event.currentTarget.src = "https://placehold.co/120x120/e2e8f0/64748b?text=Product";
+                }}
+              />
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-slate-800">{String(cell)}</p>
+                <p className="mt-1 line-clamp-1 text-xs text-slate-500">{product.description}</p>
+              </div>
             </div>
-          </div>
-        );
-      }),
-    },
-    {
-      data: "category",
-      title: "Category",
-      searchable: true,
-      orderable: true,
-      width: 140,
-      render: rowRenderer((cell) => (
-        <span className="inline-flex rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">{String(cell)}</span>
-      )),
-    },
-    {
-      data: "price",
-      title: "Price",
-      searchable: false,
-      orderable: true,
-      width: 120,
-      render: rowRenderer((cell) => (
-        <span className="font-semibold text-slate-800">{money.format(Number(cell))}</span>
-      )),
-    },
-    {
-      data: "stock",
-      title: "Stock",
-      searchable: false,
-      orderable: true,
-      width: 90,
-      render: rowRenderer((cell) => <span className="font-medium text-slate-700">{Number(cell)}</span>),
-    },
-    {
-      data: "status",
-      title: "Status",
-      searchable: true,
-      orderable: true,
-      width: 120,
-      render: rowRenderer((cell) => {
-        const active = cell === "Active";
-        return (
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${active ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-emerald-500" : "bg-slate-400"}`} />
-            {active ? "Active" : "Inactive"}
+          );
+        }),
+      },
+      {
+        data: "category",
+        title: "Category",
+        searchable: true,
+        orderable: true,
+        width: 140,
+        render: rowRenderer((cell) => (
+          <span className="inline-flex rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
+            {String(cell)}
           </span>
-        );
-      }),
-    },
-    {
-      id: "actions",
-      data: null,
-      title: "Actions",
-      searchable: false,
-      orderable: false,
-      exportable: false,
-      width: 130,
-      render: rowRenderer((_cell, row) => {
-        const product = row as ProductTableRow;
-        return (
-          <div className="flex items-center justify-end gap-1.5">
-            <button type="button" title={`View ${product.name}`} aria-label={`View ${product.name}`} onClick={() => onView(product)} className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600">
-              <IoEyeOutline size={17} />
-            </button>
-            <button type="button" title={`Edit ${product.name}`} aria-label={`Edit ${product.name}`} onClick={() => onEdit(product)} className="rounded-lg border border-slate-200 p-2 text-blue-600 transition hover:bg-blue-50">
-              <IoPencilOutline size={17} />
-            </button>
-            <button type="button" title={`Delete ${product.name}`} aria-label={`Delete ${product.name}`} onClick={() => onDelete(product.id)} className="rounded-lg border border-rose-100 bg-rose-50 p-2 text-rose-600 transition hover:bg-rose-100">
-              <IoTrashOutline size={17} />
-            </button>
-          </div>
-        );
-      }),
-    },
-  ], [onDelete, onEdit, onView]);
-
-  return () => {
-      window.removeEventListener("benishop:view-product", view);
-      window.removeEventListener("benishop:edit-product", edit);
-      window.removeEventListener("benishop:delete-product", remove);
-    };
-  }, [onDelete, onEdit, onView]);
+        )),
+      },
+      {
+        data: "price",
+        title: "Price",
+        searchable: false,
+        orderable: true,
+        width: 120,
+        render: rowRenderer((cell) => (
+          <span className="font-semibold text-slate-800">{money.format(Number(cell))}</span>
+        )),
+      },
+      {
+        data: "stock",
+        title: "Stock",
+        searchable: false,
+        orderable: true,
+        width: 90,
+        render: rowRenderer((cell) => (
+          <span className={`font-semibold ${Number(cell) <= 10 ? "text-amber-600" : "text-slate-700"}`}>
+            {Number(cell)}
+          </span>
+        )),
+      },
+      {
+        data: "status",
+        title: "Status",
+        searchable: true,
+        orderable: true,
+        width: 120,
+        render: rowRenderer((cell) => {
+          const active = cell === "Active";
+          return (
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${active ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-emerald-500" : "bg-slate-400"}`} />
+              {active ? "Active" : "Inactive"}
+            </span>
+          );
+        }),
+      },
+      {
+        id: "actions",
+        data: null,
+        title: "Actions",
+        searchable: false,
+        orderable: false,
+        exportable: false,
+        width: 130,
+        render: rowRenderer((_cell, row) => {
+          const product = row as ProductTableRow;
+          return (
+            <div className="flex items-center justify-end gap-1.5">
+              <button
+                type="button"
+                title={`View ${product.name}`}
+                aria-label={`View ${product.name}`}
+                onClick={() => onView(product)}
+                className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+              >
+                <IoEyeOutline size={17} />
+              </button>
+              <button
+                type="button"
+                title={`Edit ${product.name}`}
+                aria-label={`Edit ${product.name}`}
+                onClick={() => onEdit(product)}
+                className="rounded-lg border border-slate-200 p-2 text-blue-600 transition hover:bg-blue-50"
+              >
+                <IoPencilOutline size={17} />
+              </button>
+              <button
+                type="button"
+                title={`Delete ${product.name}`}
+                aria-label={`Delete ${product.name}`}
+                onClick={() => onDelete(product.id)}
+                className="rounded-lg border border-rose-100 bg-rose-50 p-2 text-rose-600 transition hover:bg-rose-100"
+              >
+                <IoTrashOutline size={17} />
+              </button>
+            </div>
+          );
+        }),
+      },
+    ],
+    [onDelete, onEdit, onView],
+  );
 
   return (
     <section className="mt-7 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -198,8 +221,6 @@ const ProductsTable = ({ products, onDelete, onView, onEdit }: ProductsTableProp
   );
 };
 
-export default ProductsTable;
-
 export const demoProducts: ProductTableRow[] = [
   { id: 1, name: "Men's Cotton Jacket", description: "Stylish and comfortable casual jacket", category: "Men's Clothing", price: 55.99, stock: 120, status: "Active", imageUrl: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=160&h=160&fit=crop" },
   { id: 2, name: "Wireless Headphones", description: "High quality sound with noise isolation", category: "Electronics", price: 29.99, stock: 85, status: "Active", imageUrl: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=160&h=160&fit=crop" },
@@ -212,3 +233,5 @@ export const demoProducts: ProductTableRow[] = [
   { id: 9, name: "Sunglasses", description: "Classic frame with UV protection", category: "Accessories", price: 32, stock: 21, status: "Active", imageUrl: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=160&h=160&fit=crop" },
   { id: 10, name: "Ceramic Coffee Mug", description: "Simple mug for your morning coffee", category: "Home", price: 12.99, stock: 48, status: "Active", imageUrl: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=160&h=160&fit=crop" },
 ];
+
+export default ProductsTable;
