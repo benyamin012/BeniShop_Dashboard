@@ -139,37 +139,7 @@ const ProductsTable = ({ products, onDelete, onView, onEdit }: ProductsTableProp
     },
   ], [onDelete, onEdit, onView]);
 
-  return (const ProductsTable = ({ products, onDelete, onView, onEdit }: ProductsTableProps) => {
-  const [category, setCategory] = useState("All Categories");
-  const [status, setStatus] = useState("All Status");
-
-  const categories = useMemo(
-    () => ["All Categories", ...Array.from(new Set(products.map((product) => product.category)))],
-    [products],
-  );
-
-  const filteredProducts = useMemo(
-    () =>
-      products.filter((product) => {
-        const matchesCategory = category === "All Categories" || product.category === category;
-        const matchesStatus = status === "All Status" || product.status === status;
-        return matchesCategory && matchesStatus;
-      }),
-    [products, category, status],
-  );
-
-  // The table package owns local search, sorting, pagination and responsive rendering.
-  // These listeners keep the row action buttons connected to the page callbacks.
-  useMemo(() => {
-    const view = (event: Event) => onView((event as CustomEvent<ProductTableRow>).detail);
-    const edit = (event: Event) => onEdit((event as CustomEvent<ProductTableRow>).detail);
-    const remove = (event: Event) => onDelete((event as CustomEvent<number>).detail);
-
-    window.addEventListener("benishop:view-product", view);
-    window.addEventListener("benishop:edit-product", edit);
-    window.addEventListener("benishop:delete-product", remove);
-
-    return () => {
+  return () => {
       window.removeEventListener("benishop:view-product", view);
       window.removeEventListener("benishop:edit-product", edit);
       window.removeEventListener("benishop:delete-product", remove);
