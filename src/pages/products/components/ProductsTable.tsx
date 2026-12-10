@@ -28,6 +28,7 @@ const money = new Intl.NumberFormat("en-US", {
 const ProductsTable = ({ products, onDelete, onView, onEdit }: ProductsTableProps) => {
   const [category, setCategory] = useState("All Categories");
   const [status, setStatus] = useState("All Status");
+  const [selectedIds, setSelectedIds] = useState<Array<string | number>>([]);
 
   const categories = useMemo(
     () => ["All Categories", ...Array.from(new Set(products.map((product) => product.category)))],
@@ -210,6 +211,8 @@ const ProductsTable = ({ products, onDelete, onView, onEdit }: ProductsTableProp
           lang="en"
           theme="light"
           isSelectable
+          selectedIds={selectedIds}
+          onSelectChange={setSelectedIds}
           columnVisibility
           className="benishop-products-table"
         />
